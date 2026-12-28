@@ -32,15 +32,17 @@ WEB_STATUS = """    $('status').textContent = `뉴스 제목 ${SNAPSHOT.total.to
       + (SNAPSHOT.failed.length ? ` ${SNAPSHOT.failed.join(', ')}는 이번에 받지 못했어요.` : '');
 """
 # 열어 둔 화면도 새로고침 없이 바뀌게 한다. 보고 있던 후보는 그대로 둔다.
-WEB_REFRESH = """setInterval(async () => {
+WEB_REFRESH = """async function refresh() {
   try {
-    const r = await fetch(`data.json?t=${Date.now()}`, { cache: 'no-store' }), d = r.ok && await r.json();
+    const r = await fetch(`DATA_URL?t=${Date.now()}`, { cache: 'no-store' }), d = r.ok && await r.json();
     if (!d || d.stamp === SNAPSHOT.stamp) return;
     Object.assign(SNAPSHOT, d); loadStatus();
     if (current) { loadLive(current); loadCasePrice(current); }
   } catch { /* 다음 번에 다시 받는다 */ }
-}, 120_000);
+}
+setInterval(refresh, 120_000);
 </script>"""
+LIVE_URL = "https://soyon0221-cmyk.github.io/orljido/data.json"
 
 
 def replace(text: str, old: str, new: str) -> str:
@@ -131,13 +133,16 @@ def main() -> None:
 
     line = next(x for x in page.splitlines(keepends=True) if "SNAPSHOT.stamp}에 업데이트했어요." in x)
     web = replace(page, line, WEB_STATUS)
-    web = replace(replace(web, "</title>", f"</title>\n{ABOUT}"), "</script>", WEB_REFRESH)
+    web = replace(replace(web, "</title>", f"</title>\n{ABOUT}"), "</script>", WEB_REFRESH.replace("DATA_URL", "data.json"))
     write(WEB, web)
     write(WEB.with_name("data.json"), json.dumps(live, ensure_ascii=False, separators=(",", ":")))
     print(WEB, f"뉴스 {total}건, 새 기사 {sum(n['count'] for n in recent.values())}건")
     if "--web" in sys.argv:
         return
 
+    # 받은 사람의 PC에서도 새로 바뀌게 공개 주소의 자료를 받는다. 인터넷이 없으면 담아 둔 자료를 보여준다.
+    page = replace(page, line, WEB_STATUS)
+    page = replace(page, "</script>", WEB_REFRESH.replace("DATA_URL", LIVE_URL).replace("</script>", "refresh();\n</script>"))
     page = re.sub(r'<link rel="stylesheet"[^>]*>\n', "", page)
 
     ascii_ = "".join(map(chr, range(32, 127)))
