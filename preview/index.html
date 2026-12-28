@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오를지도</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* 색과 글자 크기는 ../DESIGN.md 기준. 작은 글자는 대비를 위해 grey600을 쓴다. */
+:root{--bg:#f2f4f6;--ink:#191f28;--body:#4e5968;--sub:#6b7684;--line:#e5e8eb;--blue:#3182f6;--blue-ink:#1b64da;--blue-bg:#e8f3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/24px 'Toss Product Sans','IBM Plex Sans','Pretendard Variable',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1080px;margin:auto;padding:24px 16px 32px;display:grid;gap:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;line-height:40px;font-weight:700}
+h2{font-size:20px;line-height:29px;font-weight:600;margin-bottom:16px}
+h3{font-size:17px;line-height:25.5px;font-weight:600;margin:24px 0 8px}
+section{background:#fff;border-radius:16px;padding:24px}
+.sub{font-size:13px;line-height:19.5px;color:var(--sub)}
+.w{font-weight:600}
+.between{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{display:inline-block;flex-shrink:0;font-size:13px;line-height:19.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--body)}
+.red{background:#ffeeee;color:#bc1b2a}.orange{background:#fff3e0;color:#a33f00}
+button,select{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:0;box-shadow:0 0 0 1px #8ac0ff,0 0 0 3px #b8d9ff}
+button:active{transform:scale(.98)}
+a{color:var(--blue-ink)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.row{width:100%;min-height:72px;text-align:left;padding:12px 16px;border-radius:14px;background:#fff;font-size:17px;line-height:25.5px}
+.row[aria-pressed=true]{background:var(--blue-bg)}
+.right{text-align:right;flex-shrink:0}
+.answer{font-size:26px;line-height:35px;font-weight:700;margin:4px 0 24px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;margin-top:24px}
+.nums strong{display:block;font-size:22px;line-height:31px;font-weight:600}
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.seg,select{min-height:38px;border-radius:10px;padding:0 16px;font-size:15px;font-weight:600;background:var(--bg);color:var(--body)}
+.seg[aria-pressed=true]{background:var(--blue-bg);color:var(--blue-ink)}
+.tag{background:var(--blue-bg);color:var(--blue-ink)}
+.up{color:#d22030}.down{color:#1b64da}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.hero h1{font-size:36px;line-height:54px}
+.hero p{max-width:560px}
+.stamp{flex-shrink:0;width:220px;height:auto;animation:stamp .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{0%{transform:scale(2.2) rotate(8deg);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:none}}
+.buy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.buy div{background:var(--bg);border-radius:10px;padding:12px 8px;text-align:center}
+.buy strong{display:block;font-size:17px;line-height:25.5px;font-weight:600}
+.stock{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+details summary{cursor:pointer;color:var(--body);font-weight:600;font-size:15px}
+dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 16px;margin:12px 0 0;font-size:14px;line-height:21px}dt{font-weight:600}dd{margin:0;color:var(--body)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}section{padding:20px 16px}.row{padding:12px 8px}.buy{gap:4px}.buy strong{font-size:14px}.buy div{padding:10px 2px}}
+@media(max-width:600px){.hero{flex-direction:column-reverse;align-items:flex-start;gap:8px}.stamp{width:170px}}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div>
+    <h1>오를지도</h1>
+    <p style="color:var(--body);font-size:17px;line-height:25.5px;margin-top:8px">황당한 이슈에 이름이나 인연이 엮여 급등한 국내 종목을 모아 보여주는 서비스예요. 왜 엮였는지, 며칠 안에 사야 했는지를 실제 주가와 기사로 확인할 수 있어요.</p>
+    <p class="sub" id="status" style="margin-top:12px" aria-live="polite">자료를 불러오고 있어요</p>
+  </div>
+  <svg class="stamp" viewBox="8 0 208 208" role="img" aria-label="오를지도 빨간 도장">
+    <defs><filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="edge"/>
+      <feDisplacementMap in="SourceGraphic" in2="edge" scale="4" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.3" result="grain"/>
+      <feComposite in="rough" in2="grain" operator="in"/>
+    </filter></defs>
+    <g filter="url(#ink)" fill="none" stroke="#d22030" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(-12 112 104)">
+        <circle cx="112" cy="104" r="92" stroke-width="9"/><circle cx="112" cy="104" r="79" stroke-width="3"/>
+        <path d="M70 74l22-13 15 9 33-23M125 45l17 1-3 16" stroke-width="7"/>
+        <text x="112" y="124" text-anchor="middle" font-family="'Black Han Sans','Pretendard Variable',sans-serif" font-size="43" fill="#d22030" stroke="none">오를지도</text>
+        <path d="M66 141h92" stroke-width="4"/>
+      </g>
+    </g>
+  </svg>
+</header>
+
+<div class="two">
+  <section aria-labelledby="t2"><h2 id="t2" style="margin-bottom:4px">후보</h2><p class="sub" style="margin-bottom:12px">키워드를 누르면 관련 기사가 보여요. 날짜는 이슈가 시작된 날이에요.</p>
+    <div class="wrap" id="filters" style="margin-bottom:12px"></div><div id="list"></div>
+    <details style="margin-top:16px"><summary>카테고리 기준 보기</summary><dl id="guide"></dl></details></section>
+  <section id="detail" hidden>
+    <div class="wrap" id="tags"></div>
+    <p class="w" id="path" style="margin-top:12px"></p><p class="sub" id="why"></p>
+
+    <h3 id="newsTitle"></h3><p class="sub" id="live" aria-live="polite"></p><div id="news"></div>
+
+    <p class="sub" style="margin-top:24px">구매 기한</p><p class="answer" id="answer" style="margin-bottom:4px"></p><p id="basis" style="color:var(--body)"></p><p class="sub" id="reason"></p>
+    <div id="buyBox"><p class="sub" id="buyNote" style="margin-top:16px"></p><div class="buy" id="buy"></div></div>
+    <div class="nums">
+      <div><span class="sub">오를 확률</span><strong id="prob"></strong><span class="sub" id="probNote"></span></div>
+      <div><span class="sub">가장 많이 오른 날</span><strong id="move"></strong><span class="sub" id="after"></span></div>
+    </div>
+    <div class="between" style="margin-top:24px"><h3 style="margin:0">2026년 주가</h3><span class="right"><span class="w" id="price"></span><br><span class="sub" id="priceAt"></span></span></div><div id="chart"></div>
+  </section>
+</div>
+
+<section aria-labelledby="t3">
+  <h2 id="t3">주요 키워드와 관련 급등주</h2>
+  <div class="wrap" style="margin-bottom:16px"><label class="sub" for="month">월</label><select id="month"></select></div>
+  <div id="keywords"></div>
+  <p class="sub" style="margin-top:16px">기사로 확인한 2026년 사례만 넣었어요. 이슈가 시작된 뒤 10거래일 안에 장중 15% 넘게 오른 날이 있으면 급등으로 봐요.</p>
+</section>
+<footer class="sub">지나고 나서 계산한 결과라 앞으로도 똑같이 움직인다는 뜻은 아니에요. 학습용 화면이며 매수나 매도를 권하지 않아요. 시세: Yahoo Finance. 뉴스: 한국경제, 연합뉴스 RSS.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' });
+const signed = v => v == null ? '-' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
+const tone = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const korDay = iso => `${+iso.slice(5, 7)}월 ${+iso.slice(8, 10)}일`;
+let DATA = null, CANDIDATES = [], filter = '', current = null;
+
+function article(title, url, note) {
+  const item = el('div', 'item between');
+  item.append(link(title, url), el('span', 'sub right', note));
+  return item;
+}
+function link(text, url) { return Object.assign(el('a', '', text), { href: url, target: '_blank', rel: 'noopener noreferrer' }); }
+function stack(top, bottom, cls) {
+  const box = el('span', cls), a = el('span', 'w', top), b = el('span', 'sub', bottom);
+  a.style.display = b.style.display = 'block';
+  box.append(a, b);
+  return box;
+}
+const clock = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+async function api(path) {
+  let r;
+  try { r = await fetch(path); } catch { throw new Error('백엔드가 꺼져 있어요'); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : '자료를 불러오지 못했어요');
+  return body;
+}
+const newsRows = list => list.map(a => article(a.title, a.url, `${a.publisher} · ${clock(a.at)}`));
+
+
+// 구매 기한: 이슈가 시작된 뒤 첫 거래일부터 세어, 종가가 가장 높았던 날의 전날까지.
+function deadline(c) {
+  const r = c.result;
+  if (!r) return { text: '시세를 받지 못했어요', note: '' };
+  const wait = r.days < 10 ? ` 아직 ${r.days}거래일만 지났어요.` : '';
+  if (!r.surged) return { text: '이 이슈로는 급등하지 않았어요', note: `10거래일 동안 가장 많이 오른 날이 장중 ${signed(r.high_pct)}였어요.${wait}` };
+  const after = r.after_peak_pct === null ? '' : ` 그 뒤 5거래일 동안 등락률은 ${signed(r.after_peak_pct)}였어요.`;
+  if (!r.peak) return { text: `${korDay(r.first)} 장중에 사야 했어요`, note: `이슈 시작 뒤 첫 거래일이에요. 종가도 이날 가장 높았어요.${after}${wait}` };
+  return { text: `${korDay(r.until)}까지 사야 했어요`, note: `이슈 시작부터 ${r.peak}거래일 안이에요. 종가는 ${korDay(r.peak_date)}에 가장 높았어요.${after}${wait}` };
+}
+const allStocks = () => DATA.cases.flatMap(c => c.stocks).filter(s => s.result);
+function drawFilters() {
+  const used = [...new Set(CANDIDATES.map(c => c.reason))];
+  $('filters').replaceChildren(...['', ...used].map(r => {
+    const b = el('button', 'seg', r || '전체');
+    b.setAttribute('aria-pressed', r === filter);
+    b.onclick = () => { filter = r; drawFilters(); drawList(); if (!shown().includes(current)) select(shown()[0]); };
+    return b;
+  }));
+}
+const shown = () => CANDIDATES.filter(c => !filter || c.reason === filter);
+function drawList() {
+  $('list').replaceChildren(...shown().map(c => {
+    const row = el('button', 'row between'), right = el('span', 'right');
+    const p = el('span', `w ${tone(c.result?.high_pct)}`, c.result ? `장중 ${signed(c.result.high_pct)}` : '-'); p.style.display = 'block';
+    right.append(p, el('span', 'badge', `${korDay(c.day)}${c.about ? ' 무렵' : ''}`));
+    row.append(stack(c.keyword, `${c.name} · ${c.reason}`), right);
+    row.setAttribute('aria-pressed', c === current);
+    row.onclick = () => { select(c); if (matchMedia('(max-width:760px)').matches) $('detail').scrollIntoView(); };
+    return row;
+  }));
+}
+function select(c) {
+  current = c;
+  drawList();
+  $('detail').hidden = false;
+  const r = c.result, d = deadline(c);
+  $('tags').replaceChildren(el('span', 'badge', `이슈: ${c.type}`), el('span', 'badge tag', `추천 이유: ${c.reason}`));
+  $('path').textContent = `${c.issue} → ${c.name}`; $('why').textContent = c.why;
+  $('basis').textContent = `이슈가 시작된 날은 ${korDay(c.day)}${c.about ? ' 무렵' : ''}이에요. ${c.about ? c.basis + '.' : c.basis + '이에요.'}`;
+  $('answer').textContent = d.text; $('reason').textContent = d.note;
+  $('buyBox').hidden = !r;
+  if (r) $('buyNote').textContent = `이슈 날${r.first === c.day ? '' : `(쉬는 날이라 다음 거래일 ${korDay(r.first)})`} 종가보다 얼마나 올랐는지 보여줘요`;
+  const md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`;
+  const cell = (title, value, cls, note) => { const box = el('div'); box.append(el('span', 'sub', title), el('strong', cls, value), el('span', 'sub', note)); return box; };
+  $('buy').replaceChildren(...(r ? [cell('이슈 날', `${Math.round(r.base).toLocaleString('ko-KR')}원`, '', md(r.first)),
+    ...r.later.map(x => cell(`${x.after}일 후`, x.pct === null ? '아직' : signed(x.pct), tone(x.pct), x.date ? md(x.date) : ''))] : []));
+  const same = allStocks().filter(s => s.reason === c.reason && s.result.next_pct !== null), up = same.filter(s => s.result.next_pct > 0).length;
+  $('prob').textContent = `${same.length}건 중 ${up}건`;
+  $('probNote').textContent = `이유가 같은 사례에서 이슈가 시작된 뒤 둘째 거래일에 올랐어요. ${same.length < 30 ? '사례가 적어 확률로 쓰기엔 일러요.' : ''}`;
+  $('move').textContent = r ? `장중 ${signed(r.high_pct)}` : '-'; $('after').textContent = r ? `${korDay(r.surge_date)} 마감은 ${signed(r.pct)}` : '';
+  $('newsTitle').textContent = `${c.keyword} 관련 기사`;
+  $('news').replaceChildren(...c.news.map(a => article(...a)));
+  $('price').textContent = $('priceAt').textContent = ''; $('chart').replaceChildren(el('p', 'sub', '불러오고 있어요'));
+  loadLive(c); loadCasePrice(c);
+}
+const newsUrl = c => `/api/news?${new URLSearchParams(c.terms.map(t => ['q', t]))}`;
+// 최근 24시간 RSS 기사를 위에, 그때 기사를 아래에 둔다.
+async function loadLive(c) {
+  $('live').textContent = '새 기사를 찾고 있어요';
+  try {
+    const n = await api(newsUrl(c));
+    if (current !== c) return;
+    const known = new Set(c.news.map(a => a[1]));
+    $('live').textContent = n.count ? `최근 24시간에 새 기사 ${n.count}건이 나왔어요` : '최근 24시간에 나온 새 기사는 없어요. 이슈가 있던 때의 기사예요.';
+    $('news').replaceChildren(...newsRows(n.articles.filter(a => !known.has(a.url))), ...c.news.map(a => article(...a)));
+  } catch (e) { if (current === c) $('live').textContent = `새 기사를 받지 못했어요. ${e.message}`; }
+}
+async function loadCasePrice(c) {
+  try {
+    const p = await api(`/api/prices/${c.symbol}`);
+    if (current !== c) return;
+    $('price').textContent = `${Math.round(p.price).toLocaleString('ko-KR')}원`;
+    $('priceAt').textContent = `${clock(p.at)} 기준, 늦을 수 있어요`;
+    drawChart(c, p.rows);
+  } catch (e) { if (current === c) $('chart').replaceChildren(el('p', 'sub', e.message)); }
+}
+function svg(tag, attrs, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text) node.textContent = text;
+  return node;
+}
+function drawChart(c, rows) {
+  const W = Math.max(280, $('chart').clientWidth), H = 190, L = 56, R = W - 8, T = 24, B = 164;
+  const top = Math.max(...rows.map(r => r.close)) * 1.05, X = i => L + i / (rows.length - 1) * (R - L), Y = v => B - v / top * (B - T);
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img',
+    'aria-label': `${c.name} 2026년 종가. 처음 ${Math.round(rows[0].close)}원, 마지막 ${Math.round(rows.at(-1).close)}원` });
+  for (const f of [0, .5, 1]) {
+    root.append(svg('line', { x1: L, x2: R, y1: Y(top * f), y2: Y(top * f), stroke: '#e5e8eb' }),
+      svg('text', { x: L - 8, y: Y(top * f) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7684' }, Math.round(top * f).toLocaleString('ko-KR')));
+  }
+  for (const m of ['01', '04', '07', '10']) {
+    const i = rows.findIndex(r => r.date.slice(5, 7) === m);
+    if (i >= 0) root.append(svg('text', { x: X(i), y: H - 6, 'font-size': 12, fill: '#6b7684' }, `${+m}월`));
+  }
+  root.append(svg('polyline', { points: rows.map((r, i) => `${X(i)},${Y(r.close)}`).join(' '), fill: 'none', stroke: '#3182f6', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  const e = rows.findIndex(r => r.date >= c.day);
+  if (e >= 0) root.append(svg('line', { x1: X(e), x2: X(e), y1: T, y2: B, stroke: '#4e5968', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }),
+    svg('text', { x: X(e), y: 14, 'text-anchor': X(e) > W / 2 ? 'end' : 'start', 'font-size': 12, fill: '#4e5968' }, `${+rows[e].date.slice(5, 7)}월 ${+rows[e].date.slice(8)}일`));
+  const dot = svg('circle', { r: 4, fill: '#3182f6', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
+  root.append(dot);
+  const tip = el('p', 'sub', '그래프에 손을 대면 날짜별 종가가 보여요');
+  root.onpointermove = ev => {
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round(((ev.clientX - root.getBoundingClientRect().left) - L) / (R - L) * (rows.length - 1)))), r = rows[i];
+    dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(r.close)); dot.setAttribute('visibility', 'visible');
+    tip.textContent = `${r.date} ${Math.round(r.close).toLocaleString('ko-KR')}원${r.pct === null ? '' : ` (${r.pct > 0 ? '+' : ''}${r.pct.toFixed(2)}%)`}`;
+  };
+  $('chart').replaceChildren(root, tip);
+}
+
+$('month').append(...['전체', ...Array.from({ length: 12 }, (_, i) => `${i + 1}월`)].map((t, i) => Object.assign(el('option', '', t), { value: i })));
+function keywordRow(k) {
+  const item = el('div', 'item'), top = el('div', 'between'), tags = el('span', 'wrap');
+  tags.append(el('span', 'w', k.keyword), el('span', 'badge', k.type), el('span', 'badge tag', k.reason));
+  top.append(tags, el('span', 'sub right', `${korDay(k.day)}${k.about ? ' 무렵' : ''} 시작`));
+  item.append(top);
+  for (const s of k.stocks) {
+    const row = el('div', 'stock'), r = s.result, value = el('span', 'right');
+    value.append(el('span', `w ${tone(r?.high_pct)}`, !r ? '시세 없음' : r.surged ? `장중 ${signed(r.high_pct)}` : '급등 없음'), el('span', 'sub', r?.surged ? ` ${korDay(r.surge_date)}, 마감 ${signed(r.pct)}` : ''));
+    const name = el('span', '', s.name);
+    if (s.reason !== k.reason) name.append(el('span', 'sub', ` ${s.reason}`));
+    row.append(name, value); item.append(row);
+  }
+  return item;
+}
+function drawKeywords() {
+  const m = +$('month').value, found = DATA.cases.filter(k => !m || +k.day.slice(5, 7) === m);
+  $('keywords').replaceChildren(...(found.length ? found.map(keywordRow) : [el('p', 'sub', '이 달에 시작된 키워드는 아직 없어요')]));
+}
+$('month').onchange = drawKeywords;
+
+async function loadStatus() {
+  try {
+    const s = await api('/api/news/status'), ok = s.last.filter(x => !x.error), bad = s.last.filter(x => x.error).map(x => x.publisher);
+    $('status').textContent = !s.total ? '뉴스 제목을 처음 모으고 있어요' : `뉴스 제목 ${s.total.toLocaleString('ko-KR')}건을 모았어요.`
+      + (ok.length ? ` ${clock(ok.map(x => x.fetched_at).sort().at(-1))}에 확인했고 10분마다 새로 받아요.` : '') + (bad.length ? ` ${bad.join(', ')}는 이번에 받지 못했어요.` : '');
+    return s.total > 0;
+  } catch (e) { $('status').textContent = e.message; }
+}
+(async function start() {
+  const ready = await loadStatus();
+  try { DATA = await api('/api/cases'); } catch (e) { $('status').textContent = e.message; return; }
+  const guide = (title, items, key) => [el('dt', 'sub', title), el('dd'), ...Object.entries(items).flatMap(([k, v]) =>
+    [el('dt', '', k), el('dd', '', DATA.cases.some(c => key === 'type' ? c.type === k : c.stocks.some(s => s.reason === k)) ? v : `${v} (2026년 사례는 아직 없어요)`)])];
+  $('guide').replaceChildren(...guide('이슈 종류', DATA.issue_types, 'type'), ...guide('추천 이유', DATA.reasons, 'reason'));
+  // 이슈마다 대표 종목 하나를 후보로 보여주고, 나머지 종목은 아래 키워드 정리에 모두 넣는다.
+  DATA.cases.sort((a, b) => b.day.localeCompare(a.day));
+  CANDIDATES = DATA.cases.map(({ stocks, ...c }) => ({ ...c, ...stocks[0] }));
+  drawFilters(); select(CANDIDATES[0]); drawKeywords();
+  if (ready) return;
+  // 서버를 처음 켠 직후라면 첫 수집이 끝나는 대로 뉴스를 채운다.
+  const timer = setInterval(async () => { if (await loadStatus()) { clearInterval(timer); loadLive(current); } }, 5_000);
+})();
+setInterval(() => { loadStatus(); if (current) loadLive(current); }, 60_000);
+</script>
+</body>
+</html>

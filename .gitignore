@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+.next/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/
+.env*
+# 내 PC에서만 쓰는 것
+오를지도.html
+DESIGN.md
+preview/game.html
+*.tmp
