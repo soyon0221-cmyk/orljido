@@ -1,8 +1,9 @@
-# 매일 오후 4시 40분(한국시간)에 뉴스와 주가를 받아 화면을 다시 만들고 GitHub Pages에 올린다.
-name: 오를지도 매일 업데이트
+# 약 10분마다 RSS 뉴스와 주가를 받아 화면을 다시 만들고 GitHub Pages에 올린다.
+# GitHub 예약은 바쁠 때 늦거나 건너뛸 수 있어, 붐비는 정각을 피해 3분부터 돌린다.
+name: 오를지도 업데이트
 on:
   schedule:
-    - cron: "40 7 * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,26 +16,33 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 9
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: 뉴스 모으기
+      # 지난번까지 모은 뉴스 제목을 이어서 쓴다. 저장소에는 올리지 않는다.
+      - uses: actions/cache@v6
+        with:
+          path: data/app.db
+          key: news-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: news-
+      - name: 뉴스 모으기 (3일치만 보관)
         working-directory: backend
-        run: uv run --frozen --no-dev python -m app.news
-      - name: 화면 만들기 (실패하면 전날 화면이 그대로 남는다)
+        run: uv run --frozen --no-dev python -m app.news 3
+      - name: 화면 만들기 (실패하면 앞 화면이 그대로 남는다)
         working-directory: backend
         run: |
           for n in 1 2 3; do
-            uv run --frozen --no-dev python export_html.py && exit 0
-            sleep 60
+            uv run --frozen --no-dev python export_html.py --web && exit 0
+            sleep 20
           done
           exit 1
       - uses: actions/upload-pages-artifact@v5
         with:
           path: data/web
+          retention-days: 1
       - id: deploy
         uses: actions/deploy-pages@v5

@@ -103,3 +103,13 @@ def test_api():
     assert c.get("/api/news", params={"q": "모나미"}).json() == {"count": 0, "complete": False, "articles": []}
     assert c.get("/api/news").status_code == 422
     assert c.get("/api/news/status").json()["total"] == 0
+
+
+def test_prune_removes_only_old_articles():
+    now = datetime.now(KST)
+    with news.connect() as con:
+        for n in (1, 5):
+            at = (now - timedelta(days=n)).strftime("%a, %d %b %Y %H:%M:%S +0900")
+            news.save(con, "연합뉴스", one(url=f"https://a.kr/{n}", at=at), now)
+    assert news.prune(3) == 1
+    assert news.status()["total"] == 1

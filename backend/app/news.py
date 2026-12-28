@@ -1,12 +1,13 @@
 """RSS로 뉴스 제목을 모아 SQLite에 쌓는다. 본문과 기자 이름은 저장하지 않는다.
 
-한 번만 모으려면: python -m app.news
+한 번만 모으려면: python -m app.news (뒤에 3을 붙이면 3일이 지난 기사는 지운다)
 """
 import html
 import logging
 import os
 import re
 import sqlite3
+import sys
 import threading
 import xml.etree.ElementTree as ET
 from contextlib import closing
@@ -137,6 +138,16 @@ def collect(client: httpx.Client | None = None) -> dict[str, dict]:
     return result
 
 
+def prune(days: int) -> int:
+    """오래된 기사를 지운다. GitHub에서 저장 공간이 계속 커지지 않게 할 때만 쓴다."""
+    old = (datetime.now(KST) - timedelta(days=days)).isoformat(timespec="seconds")
+    with closing(connect()) as con:
+        with con:
+            count = con.execute("DELETE FROM articles WHERE published_at < ?", (old,)).rowcount
+        con.execute("VACUUM")
+        return count
+
+
 def run_forever(stop: threading.Event) -> None:
     while True:
         try:
@@ -191,3 +202,5 @@ def status() -> dict:
 
 if __name__ == "__main__":
     print(collect())
+    if len(sys.argv) > 1:
+        print("지운 기사", prune(int(sys.argv[1])))
